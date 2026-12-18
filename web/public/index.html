@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f8">
+  <title>File Share</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="File Share home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M8 5.5h10l6 6V26H8V5.5Z"/><path d="M18 5.5v6h6M12 17h8M12 21h8"/></svg>
+      </span>
+      <span>File Share</span>
+    </a>
+    <p class="network-note"><span class="network-dot" aria-hidden="true"></span>Anyone on this LAN can upload and download files</p>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">A simple place for shared files</p>
+      <h1 id="page-title">Send a file.<br class="mobile-break"> Share it with your team.</h1>
+      <p class="intro-copy">Drop a file below to make it available to everyone on your local network.</p>
+    </section>
+
+    <section class="upload-card" aria-labelledby="upload-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 / Upload</p><h2 id="upload-title">Add a file</h2></div>
+        <span class="limit-badge">Up to <strong id="max-size">…</strong></span>
+      </div>
+      <input id="file-input" class="visually-hidden" type="file" aria-label="Choose a file to upload">
+      <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-describedby="drop-hint upload-status">
+        <span class="upload-symbol" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M24 31V11m0 0-8 8m8-8 8 8"/><path d="M12 28v8a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3v-8"/></svg>
+        </span>
+        <span class="drop-title">Drop your file here</span>
+        <span class="drop-hint" id="drop-hint">or <span class="browse-link">browse files</span> on your device</span>
+        <span class="file-note">One file at a time · Files are shared on this LAN</span>
+      </div>
+      <div id="upload-status" class="upload-status" aria-live="polite" aria-atomic="true"></div>
+      <div id="progress-wrap" class="progress-wrap" hidden>
+        <div class="progress-copy"><span id="progress-label">Uploading…</span><span id="progress-value">0%</span></div>
+        <progress id="upload-progress" max="100" value="0" aria-label="Upload progress">0%</progress>
+      </div>
+    </section>
+
+    <section class="files-section" aria-labelledby="files-title">
+      <div class="section-heading files-heading">
+        <div><p class="eyebrow">02 / Library</p><h2 id="files-title">Shared files <span id="file-count" class="count-pill">—</span></h2></div>
+        <span class="private-label"><span aria-hidden="true">●</span> LAN access</span>
+      </div>
+      <div id="files-content" aria-live="polite" aria-busy="true">
+        <div id="skeleton" class="file-list skeleton-list" aria-hidden="true">
+          <div class="skeleton-row"><i></i><span><b></b><b></b></span><b></b></div>
+          <div class="skeleton-row"><i></i><span><b></b><b></b></span><b></b></div>
+          <div class="skeleton-row"><i></i><span><b></b><b></b></span><b></b></div>
+        </div>
+        <div id="file-list" class="file-list" hidden></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <svg class="empty-art" viewBox="0 0 180 128" role="img" aria-labelledby="empty-title empty-desc">
+            <title id="empty-title">No files yet</title><desc id="empty-desc">A folder waiting for shared files</desc>
+            <path class="art-shadow" d="M25 99c0-5 29-9 65-9s65 4 65 9-29 9-65 9-65-4-65-9Z"/>
+            <path class="art-back" d="M38 38a8 8 0 0 1 8-8h35l12 12h41a8 8 0 0 1 8 8v42H38V38Z"/>
+            <path class="art-front" d="M29 53a8 8 0 0 1 8-8h106a8 8 0 0 1 7.8 9.8l-8.1 35.4a8 8 0 0 1-7.8 6.2H36.8a8 8 0 0 1-7.8-9.8L37 55h-8v-2Z"/>
+            <path class="art-line" d="M68 66h44M75 75h30"/>
+            <circle class="art-spark" cx="133" cy="29" r="4"/><path class="art-spark-line" d="M23 43v12m-6-6h12"/>
+          </svg>
+          <h3>Your shared space is ready</h3>
+          <p>Uploaded files will appear here for everyone on the LAN.</p>
+        </div>
+        <div id="error-state" class="error-state" hidden>
+          <span class="error-mark" aria-hidden="true">!</span><div><h3>Files could not be loaded</h3><p>Check your connection and try again.</p></div>
+          <button id="retry-button" class="button button-secondary" type="button">Try again</button>
+        </div>
+      </div>
+    </section>
+    <footer class="page-footer"><span>File Share</span><span>Shared files are visible to anyone on this LAN.</span></footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+name: minio-file-share-test
+services:
+  minio:
+    image: minio/minio:latest
+    platform: linux/amd64
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: test-access-key
+      MINIO_ROOT_PASSWORD: test-secret-key
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    tmpfs:
+      - /data
+
+  test:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./web:/app
+    environment:
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: test-access-key
+      MINIO_SECRET_KEY: test-secret-key
+      MINIO_BUCKET: test-default
+    depends_on:
+      minio:
+        condition: service_healthy
+    command: sh -c "npm install && npm test"
