@@ -108,4 +108,4 @@ The test Compose project uses an isolated MinIO service and temporary storage.
 
 ## MinIO image
 
-MinIO stopped publishing official Community Edition container images in October 2025, so `minio/minio` can no longer be pulled from Docker Hub. The test Compose file (and therefore CI) uses `cgr.dev/chainguard/minio:latest`, a third-party build of the MinIO source from Chainguard. `docker-compose.yml` still references `minio/minio:latest`, which only works on hosts that already have the image cached. Replace it with a maintained image before recreating the production stack.
+MinIO stopped publishing official Community Edition container images in October 2025, so `minio/minio` can no longer be pulled from Docker Hub. Both Compose files use `cgr.dev/chainguard/minio:latest`, a third-party build of the MinIO source from Chainguard. That image runs as UID 65532, so a volume created by the old root-run image needs `chown -R 65532:65532` once before switching.
