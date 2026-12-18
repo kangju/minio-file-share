@@ -106,6 +106,6 @@ docker compose -f docker-compose.test.yml down -v
 
 The test Compose project uses an isolated MinIO service and temporary storage.
 
-## Known limitation
+## MinIO image
 
-The test and production Compose files use the `minio/minio` image from Docker Hub. Availability of this image to GitHub-hosted CI runners has not been verified. The integration job therefore depends on the image being available to the runner when it executes.
+MinIO stopped publishing official Community Edition container images in October 2025, so `minio/minio` can no longer be pulled from Docker Hub. The test Compose file (and therefore CI) uses `cgr.dev/chainguard/minio:latest`, a third-party build of the MinIO source from Chainguard. `docker-compose.yml` still references `minio/minio:latest`, which only works on hosts that already have the image cached. Replace it with a maintained image before recreating the production stack.

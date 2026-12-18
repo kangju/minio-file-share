@@ -1,8 +1,7 @@
 name: minio-file-share-test
 services:
   minio:
-    image: minio/minio:latest
-    platform: linux/amd64
+    image: cgr.dev/chainguard/minio:latest
     command: server /data
     environment:
       MINIO_ROOT_USER: test-access-key
