@@ -1,4 +1,5 @@
 'use strict';
+const { parseOriginList } = require('./origin');
 
 function loadConfig(env = process.env) {
   return loadFrom(env);
@@ -16,13 +17,20 @@ function loadFrom(env) {
   let endpoint;
   try { endpoint = new URL(env.MINIO_ENDPOINT); } catch { throw new Error('Invalid MINIO_ENDPOINT'); }
   if (!['http:', 'https:'].includes(endpoint.protocol)) throw new Error('Invalid MINIO_ENDPOINT');
+  let trustProxy = false;
+  if (env.TRUST_PROXY !== undefined) {
+    if (env.TRUST_PROXY !== 'true' && env.TRUST_PROXY !== 'false') throw new Error('Invalid TRUST_PROXY');
+    trustProxy = env.TRUST_PROXY === 'true';
+  }
   return {
     endpoint: env.MINIO_ENDPOINT,
     accessKey: env.MINIO_ACCESS_KEY,
     secretKey: env.MINIO_SECRET_KEY,
     bucket: env.MINIO_BUCKET,
     maxUploadMb: integer('MAX_UPLOAD_MB', 100, 1, 10240),
-    port: integer('PORT', 3000, 1, 65535)
+    port: integer('PORT', 3000, 1, 65535),
+    origins: parseOriginList(env.WEB_ORIGIN),
+    trustProxy
   };
 }
 

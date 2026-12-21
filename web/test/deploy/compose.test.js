@@ -21,13 +21,13 @@ const required = { MINIO_ACCESS_KEY: 'a'.repeat(32), MINIO_SECRET_KEY: 'b'.repea
 test('docker compose is available', { skip: !supported }, () => assert.equal(supported, true));
 test('compose exposes configured web port and image settings', { skip: !supported }, () => {
   const defaults = JSON.parse(config(required).stdout);
-  assert.deepEqual(defaults.services.web.ports, ['127.0.0.1:8080:3000']);
+  assert.deepEqual(defaults.services.web.ports.map(({ host_ip, published, target }) => [host_ip, String(published), target]), [['127.0.0.1', '8080', 3000]]);
   assert.equal(defaults.services.minio.image, 'cgr.dev/chainguard/minio:latest');
   assert.equal(defaults.services['minio-init'].image, 'cgr.dev/chainguard/minio:latest');
   const webEnv = defaults.services.web.environment;
   assert.equal(webEnv.WEB_ORIGIN, ''); assert.equal(webEnv.TRUST_PROXY, 'false');
   const custom = JSON.parse(config({ ...required, WEB_BIND: '0.0.0.0', WEB_PORT: '9000', MINIO_IMAGE: 'example/minio:test', WEB_ORIGIN: 'https://files.example.com', TRUST_PROXY: 'true' }).stdout);
-  assert.deepEqual(custom.services.web.ports, ['0.0.0.0:9000:3000']);
+  assert.deepEqual(custom.services.web.ports.map(({ host_ip, published, target }) => [host_ip, String(published), target]), [['0.0.0.0', '9000', 3000]]);
   assert.equal(custom.services.minio.image, 'example/minio:test'); assert.equal(custom.services['minio-init'].image, 'example/minio:test');
   assert.equal(custom.services.web.environment.WEB_ORIGIN, 'https://files.example.com'); assert.equal(custom.services.web.environment.TRUST_PROXY, 'true');
 });

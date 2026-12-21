@@ -6,6 +6,7 @@ const { randomUUID } = require('node:crypto');
 const { Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { sanitizeFilename, buildContentDisposition } = require('./sanitize');
+const { isRequestOriginAllowed } = require('./origin');
 
 function createApp({ storage, config }) {
   if (!storage || !config) throw new TypeError('storage and config are required');
@@ -29,9 +30,7 @@ function createApp({ storage, config }) {
   app.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
   app.get('/api/config', (_req, res) => res.json({ maxUploadMb: config.maxUploadMb }));
   app.post('/api/files', (req, res) => {
-    const origin = req.get('Origin');
-    const expectedOrigin = config.origin || `${req.protocol}://${req.get('host')}`;
-    if (!origin || origin !== expectedOrigin) return res.status(403).json({ error: 'forbidden' });
+    if (!isRequestOriginAllowed({ origin: req.get('Origin'), protocol: req.protocol, host: req.get('host'), forwardedHost: req.get('X-Forwarded-Host'), forwardedProto: req.get('X-Forwarded-Proto') }, { allowedOrigins: config.origins || [], trustProxy: config.trustProxy || false })) return res.status(403).json({ error: 'forbidden' });
     if (uploads >= maxActiveUploads) return res.status(503).json({ error: 'busy' });
     if (!/^multipart\/form-data\s*(;|$)/i.test(req.get('content-type') || '')) return res.status(400).json({ error: 'invalid request' });
     uploads += 1;
