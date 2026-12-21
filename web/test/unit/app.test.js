@@ -19,9 +19,45 @@ function setup() {
     async get(id) { return records.get(id) || null; },
     async remove(id) { records.delete(id); }
   };
-  const app = createApp({ storage, config: { maxUploadMb: 1, origin: 'http://localhost' } });
+  const app = createApp({ storage, config: { maxUploadMb: 1, origins: ['http://localhost'] } });
   return { app, records };
 }
+
+test('uploads accept matching request hosts across host names, IPs, and ports', async () => {
+  for (const host of ['files.example.com', '192.168.1.20:8080', 'localhost:8080']) {
+    const { app } = setup();
+    const response = await request(app).post('/api/files').set('Host', host).set('Origin', `http://${host}`)
+      .attach('file', Buffer.from('hello'), 'hello.txt');
+    assert.equal(response.status, 201, host);
+  }
+});
+
+test('uploads reject foreign, absent, null, and scheme-mismatched origins', async () => {
+  for (const origin of ['http://evil.example', null, 'null', 'https://files.example.com']) {
+    const { app } = setup();
+    let req = request(app).post('/api/files').set('Host', 'files.example.com');
+    if (origin !== null) req = req.set('Origin', origin);
+    assert.equal((await req.attach('file', Buffer.from('hello'), 'hello.txt')).status, 403, String(origin));
+  }
+});
+
+test('configured origins and trusted proxy headers control origin checks', async () => {
+  const makeApp = (config) => {
+    const storage = { async put() {}, async list() { return []; }, async get() { return null; }, async remove() {} };
+    return createApp({ storage, config: { maxUploadMb: 1, origins: [], trustProxy: false, ...config } });
+  };
+  assert.equal((await request(makeApp({ origins: ['https://files.example.com'] })).post('/api/files')
+    .set('Host', '127.0.0.1:3000').set('Origin', 'https://files.example.com')
+    .attach('file', Buffer.from('x'), 'x.txt')).status, 201);
+  const forwarded = () => request(makeApp({ trustProxy: false })).post('/api/files')
+    .set('Host', '127.0.0.1:3000').set('X-Forwarded-Host', 'files.example.com')
+    .set('X-Forwarded-Proto', 'https').set('Origin', 'https://files.example.com')
+    .attach('file', Buffer.from('x'), 'x.txt');
+  assert.equal((await forwarded()).status, 403);
+  assert.equal((await request(makeApp({ trustProxy: true })).post('/api/files').set('Host', '127.0.0.1:3000')
+    .set('X-Forwarded-Host', 'files.example.com').set('X-Forwarded-Proto', 'https')
+    .set('Origin', 'https://files.example.com').attach('file', Buffer.from('x'), 'x.txt')).status, 201);
+});
 
 test('POST /api/files stores a single file and returns a UUID, display name, and size', async () => {
   const { app } = setup();

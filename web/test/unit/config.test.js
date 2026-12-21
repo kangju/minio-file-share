@@ -18,8 +18,19 @@ test('loads required environment values and defaults', () => {
     secretKey: 'secret-key',
     bucket: 'uploads',
     maxUploadMb: 100,
-    port: 3000
+    port: 3000,
+    origins: [],
+    trustProxy: false
   });
+});
+
+test('parses origin lists and proxy trust settings', () => {
+  assert.deepEqual(loadConfig({ ...credentials, WEB_ORIGIN: ' https://a.example, ,http://b.example ' }).origins,
+    ['https://a.example', 'http://b.example']);
+  assert.throws(() => loadConfig({ ...credentials, WEB_ORIGIN: 'bad' }), /^Error: Invalid WEB_ORIGIN$/);
+  assert.equal(loadConfig({ ...credentials, TRUST_PROXY: 'true' }).trustProxy, true);
+  assert.equal(loadConfig({ ...credentials, TRUST_PROXY: 'false' }).trustProxy, false);
+  assert.throws(() => loadConfig({ ...credentials, TRUST_PROXY: 'yes' }), /^Error: Invalid TRUST_PROXY$/);
 });
 
 test('loads configured upload limit and port as numbers', () => {
