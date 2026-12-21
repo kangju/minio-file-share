@@ -5,7 +5,6 @@ const { createStorage } = require('./storage');
 const { createApp } = require('./app');
 
 const config = loadConfig();
-config.origin = process.env.WEB_ORIGIN || undefined;
 const storage = createStorage(config);
 const server = createApp({ storage, config }).listen(config.port, '0.0.0.0');
 server.requestTimeout = 130000;

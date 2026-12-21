@@ -66,6 +66,20 @@ jobs:
         run: |
           cp .env.example .env
           docker compose config -q
+      - name: Run deployment tests
+        id: deploy
+        if: always()
+        continue-on-error: true
+        run: node --test test/deploy
+        working-directory: web
+      - name: Validate reverse proxy examples
+        id: proxy
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD/deploy/nginx.conf.example:/etc/nginx/conf.d/default.conf:ro" nginx:alpine nginx -t
+          docker run --rm -v "$PWD/deploy/Caddyfile.example:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
       - name: Scan repository for secrets
         id: secrets
         if: always()
@@ -84,6 +98,8 @@ jobs:
             "${{ steps.audit.outcome }}" \
             "${{ steps.image.outcome }}" \
             "${{ steps.compose.outcome }}" \
+            "${{ steps.deploy.outcome }}" \
+            "${{ steps.proxy.outcome }}" \
             "${{ steps.secrets.outcome }}"; do
             if [ "$outcome" != "success" ]; then failed=1; fi
           done

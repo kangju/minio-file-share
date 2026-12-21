@@ -1,7 +1,7 @@
 name: minio-file-share-test
 services:
   minio:
-    image: cgr.dev/chainguard/minio:latest
+    image: ${MINIO_IMAGE:-cgr.dev/chainguard/minio:latest}
     command: server /data
     environment:
       MINIO_ROOT_USER: test-access-key
@@ -27,4 +27,4 @@ services:
     depends_on:
       minio:
         condition: service_healthy
-    command: sh -c "npm install && npm test"
+    command: sh -c "npm install && node --test test/unit test/integration"

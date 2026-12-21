@@ -68,7 +68,7 @@ test('storage streams put/list/get and cleans up aborted oversize uploads agains
 
 test('app rejects oversized MinIO uploads promptly, removes objects, and releases upload slots', { skip: !enabled }, async t => {
   const config = { endpoint, accessKey: process.env.MINIO_ACCESS_KEY, secretKey: process.env.MINIO_SECRET_KEY,
-    bucket: `test-${randomUUID()}`, maxUploadMb: 1, origin: 'http://localhost', maxConcurrentUploads: 1 };
+    bucket: `test-${randomUUID()}`, maxUploadMb: 1, origins: ['http://localhost'], maxConcurrentUploads: 1 };
   const client = new S3Client({ endpoint, region: 'us-east-1', forcePathStyle: true,
     credentials: { accessKeyId: config.accessKey, secretAccessKey: config.secretKey } });
   await ready(client);
@@ -86,12 +86,12 @@ test('app rejects oversized MinIO uploads promptly, removes objects, and release
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const existingIds = (await storage.list({ max: 100 })).map(item => item.id).sort();
     const started = Date.now();
-    const oversized = await request(app).post('/api/files').set('Origin', config.origin)
+    const oversized = await request(app).post('/api/files').set('Origin', 'http://localhost')
       .attach('file', Buffer.alloc(1024 * 1024 + 1), `too-large-${attempt}.bin`).timeout({ response: 5000, deadline: 5000 });
     assert.equal(oversized.status, 413);
     assert.ok(Date.now() - started < 5000);
     assert.deepEqual((await storage.list({ max: 100 })).map(item => item.id).sort(), existingIds);
-    const normal = await request(app).post('/api/files').set('Origin', config.origin)
+    const normal = await request(app).post('/api/files').set('Origin', 'http://localhost')
       .attach('file', Buffer.from(`ok-${attempt}`), `ok-${attempt}.txt`);
     assert.equal(normal.status, 201);
   }
@@ -126,7 +126,7 @@ test('storage lists newest files first and respects max', { skip: !enabled }, as
 
 test('UTF-8 multipart filename round-trips through listing and download headers', { skip: !enabled }, async t => {
   const config = { endpoint, accessKey: process.env.MINIO_ACCESS_KEY, secretKey: process.env.MINIO_SECRET_KEY,
-    bucket: `test-${randomUUID()}`, maxUploadMb: 1, origin: 'http://localhost' };
+    bucket: `test-${randomUUID()}`, maxUploadMb: 1, origins: ['http://localhost'] };
   const client = new S3Client({ endpoint, region: 'us-east-1', forcePathStyle: true,
     credentials: { accessKeyId: config.accessKey, secretAccessKey: config.secretKey } });
   await ready(client);
@@ -144,7 +144,7 @@ test('UTF-8 multipart filename round-trips through listing and download headers'
   const boundary = 'integration-utf8-boundary';
   const filename = '日本語 テスト.txt';
   const body = Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: text/plain\r\n\r\nhello\r\n--${boundary}--\r\n`, 'utf8');
-  const uploaded = await request(app).post('/api/files').set('Origin', config.origin)
+  const uploaded = await request(app).post('/api/files').set('Origin', 'http://localhost')
     .set('Content-Type', `multipart/form-data; boundary=${boundary}`).send(body);
   assert.equal(uploaded.status, 201);
   assert.equal(uploaded.body.name, filename);
