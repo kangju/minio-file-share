@@ -70,9 +70,7 @@ jobs:
         id: deploy
         if: always()
         continue-on-error: true
-        run: |
-          npm ci
-          node --test test/deploy
+        run: node --test test/deploy
         working-directory: web
       - name: Validate reverse proxy examples
         id: proxy
